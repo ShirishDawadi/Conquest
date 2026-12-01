@@ -177,4 +177,30 @@ class ActivityLocalSource {
       return false;
     }
   }
+
+  Future<void> setGoal(DateTime date, int goal) async {
+    if (goal <= 0) return;
+    try {
+      final db = await _db;
+      final updated = await db.update(
+        'activity_logs',
+        {'steps_goal': goal},
+        where: 'date = ?',
+        whereArgs: [_fmt(date)],
+      );
+      if (updated == 0) {
+        await db.insert('activity_logs', {
+          'date': _fmt(date),
+          'steps_achieved': 0,
+          'steps_goal': goal,
+          'synced': 1,
+        });
+      }
+    } catch (e) {
+      log(
+        'ActivityLocalSource setGoal failed: $e',
+        name: 'ActivityLocalSource',
+      );
+    }
+  }
 }

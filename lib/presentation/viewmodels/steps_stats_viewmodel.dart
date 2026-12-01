@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:conquest/data/models/activity_model.dart';
 import 'package:conquest/data/sources/local/activity_local_source.dart';
 import 'package:conquest/data/sources/remote/activity_remote_source.dart';
+import 'package:conquest/presentation/viewmodels/quest_viewmodel.dart';
 import 'package:conquest/presentation/views/profile/cards/steps_overview/tabs.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -60,6 +61,29 @@ class StepsStatsViewModel extends AsyncNotifier<StepsStatsResponse> {
     }
   }
 
+  StepsStatsResponse _fillTodayGoal(StepsStatsResponse r) {
+    final goal = ref.read(questProvider).value?.stepGoal;
+    if (goal == null || goal <= 0) return r;
+    final now = DateTime.now();
+    final todayIso = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).toIso8601String().substring(0, 10);
+    final days = r.days
+        .map(
+          (d) => d.date == todayIso && d.goal == 0
+              ? StepsStatsDay(date: d.date, steps: d.steps, goal: goal)
+              : d,
+        )
+        .toList();
+    return StepsStatsResponse(
+      days: days,
+      averageSteps: r.averageSteps,
+      totalSteps: r.totalSteps,
+    );
+  }
+
   Future<StepsStatsResponse> _fetch() async {
     final range = _rangeFor(_period, _offset);
 
@@ -79,10 +103,12 @@ class StepsStatsViewModel extends AsyncNotifier<StepsStatsResponse> {
       final totalSteps = days.fold<int>(0, (sum, d) => sum + d.steps);
       final avgSteps = days.isEmpty ? 0 : totalSteps ~/ days.length;
 
-      return StepsStatsResponse(
-        days: days,
-        averageSteps: avgSteps,
-        totalSteps: totalSteps,
+      return _fillTodayGoal(
+        StepsStatsResponse(
+          days: days,
+          averageSteps: avgSteps,
+          totalSteps: totalSteps,
+        ),
       );
     }
 
@@ -91,7 +117,7 @@ class StepsStatsViewModel extends AsyncNotifier<StepsStatsResponse> {
       endDate: range.end,
     );
     await _local.upsertStatsDays(remote.days);
-    return remote;
+    return _fillTodayGoal(remote);
   }
 
   Future<void> _reload() async {

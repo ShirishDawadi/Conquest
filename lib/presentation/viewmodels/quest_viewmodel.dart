@@ -74,6 +74,8 @@ class QuestViewModel extends AsyncNotifier<QuestModel> {
       _dayKey(),
       '${quest.id ?? ''}|${quest.stepGoal ?? ''}',
     );
+    final g = quest.stepGoal;
+    if (g != null) await ActivityLocalSource().setGoal(now, g);
   }
 
   Future<QuestModel?> _readCached() async {

@@ -62,6 +62,9 @@ class _StepsOverviewCardState extends ConsumerState<StepsOverviewCard> {
     final notifier = ref.read(stepsStatsProvider.notifier);
     final days = statsState.value?.days ?? [];
     final range = notifier.currentRange;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final labelEnd = range.end.isAfter(today) ? today : range.end;
     final displayDay =
         _selectedDay ?? _defaultDay(days, range.start, range.end);
 
@@ -96,7 +99,7 @@ class _StepsOverviewCardState extends ConsumerState<StepsOverviewCard> {
               Align(
                 alignment: Alignment.centerRight,
                 child: Text(
-                  _rangeLabel(range.start, range.end),
+                  _rangeLabel(range.start, labelEnd),
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
