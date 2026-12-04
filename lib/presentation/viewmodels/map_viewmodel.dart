@@ -26,7 +26,7 @@ class MapViewModel extends Notifier<MapState> {
   int _loadGeneration = 0;
   bool _isMonthView = false;
 
-  static const _maxSessionDuration = Duration(hours: 12);
+  static const _maxSessionDuration = Duration(hours: 18);
   bool _autoStopping = false;
 
   Duration get elapsed => _locationService.elapsed;

@@ -13,8 +13,8 @@ class InputValidators {
       return 'Minimum 500 steps';
     }
 
-    if (steps > 50000) {
-      return 'Slow Down,Speedster';
+    if (steps > 20000) {
+      return 'Slow Down,Speedster(Max : 20,000 steps)';
     }
     return null;
   }
