@@ -1,7 +1,5 @@
 import 'dart:async';
 import 'package:conquest/core/constants/app_constants.dart';
-import 'package:conquest/core/theme/app_colors.dart';
-import 'package:conquest/presentation/viewmodels/auth_viewmodel.dart';
 import 'package:conquest/presentation/viewmodels/steps_stats_viewmodel.dart';
 import 'package:conquest/presentation/viewmodels/summary_viewmodel.dart';
 import 'package:conquest/presentation/viewmodels/user_viewmodel.dart';
@@ -11,6 +9,7 @@ import 'package:conquest/presentation/views/profile/cards/total_overview/total_o
 import 'package:conquest/presentation/views/profile/edit_profile_screen.dart';
 import 'package:conquest/presentation/views/profile/cards/steps_overview/steps_overview_card.dart';
 import 'package:conquest/presentation/views/profile/profile_skeleton.dart';
+import 'package:conquest/presentation/views/settings/screens/settings.dart';
 import 'package:conquest/presentation/views/shared_widgets/profile_card.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -88,7 +87,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   parent: BouncingScrollPhysics(),
                 ),
           slivers: [
-            const SliverPersistentHeader(delegate: _GapDelegate(40)),
+            const SliverPersistentHeader(delegate: _GapDelegate(20)),
             SliverAppBar(
               floating: true,
               snap: true,
@@ -101,7 +100,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 'profile',
                 style: TextStyle(fontFamily: 'Vertigo', fontSize: 24),
               ),
-              // actions: [],
+              actionsPadding: EdgeInsets.only(right: 10.0),
+              actions: [
+                IconButton(
+                  icon: const Icon(Icons.settings_outlined),
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const SettingsScreen()),
+                  ),
+                ),
+              ],
             ),
             CupertinoSliverRefreshControl(
               refreshTriggerPullDistance: 120,
@@ -165,40 +173,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                     const SizedBox(height: 10),
                     TotalOverview(date: _selectedDate, loadDate: _loadDate),
-                    const SizedBox(height: 40),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 16,
-                      ),
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          onPressed: () async {
-                            await ref
-                                .read(authViewModelProvider.notifier)
-                                .logout();
-                            if (context.mounted) {
-                              Navigator.pushReplacementNamed(
-                                context,
-                                '/landing',
-                              );
-                            }
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.greenish_4,
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                          child: const Text(
-                            'Logout',
-                            style: TextStyle(color: Colors.white),
-                          ),
-                        ),
-                      ),
-                    ),
                   ],
                   SizedBox(height: AppConstants.navBarBottomPadding(context)),
                 ],

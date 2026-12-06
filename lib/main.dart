@@ -1,5 +1,6 @@
 import 'package:conquest/core/services/location_service.dart';
 import 'package:conquest/core/theme/app_theme.dart';
+import 'package:conquest/presentation/viewmodels/theme_viewmodel.dart';
 import 'package:conquest/presentation/views/auth/landing_screen.dart';
 import 'package:conquest/presentation/views/shell/main_screen.dart';
 import 'package:flutter/material.dart';
@@ -23,16 +24,24 @@ void main() async {
 
   final storage = const FlutterSecureStorage();
   final token = await storage.read(key: 'access_token');
+  final themeMode = await ThemeModeNotifier.load();
 
-  runApp(ProviderScope(child: MainApp(isLoggedIn: token != null)));
+  runApp(
+    ProviderScope(
+      overrides: [
+        themeModeProvider.overrideWith(() => ThemeModeNotifier(themeMode)),
+      ],
+      child: MainApp(isLoggedIn: token != null),
+    ),
+  );
 }
 
-class MainApp extends StatelessWidget {
+class MainApp extends ConsumerWidget {
   final bool isLoggedIn;
   const MainApp({super.key, required this.isLoggedIn});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp(
       scrollBehavior: const MaterialScrollBehavior().copyWith(
         overscroll: false,
@@ -41,8 +50,7 @@ class MainApp extends StatelessWidget {
       // showPerformanceOverlay: true,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.system,
-
+      themeMode: ref.watch(themeModeProvider),
       home: isLoggedIn ? const MainScreen() : const LandingScreen(),
       routes: {
         '/home': (context) => const MainScreen(),
