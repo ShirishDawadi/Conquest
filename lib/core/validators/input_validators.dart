@@ -82,4 +82,19 @@ class InputValidators {
 
     return null;
   }
+
+    static String? validateCurrentPassword(String value) {
+    return value.isEmpty ? 'Enter your current password' : null;
+  }
+
+  static String? validateNewPassword(String value, String current) {
+    final error = validatePassword(value);
+    if (error != null) return error;
+    if (value == current) return 'New password must be different';
+    return null;
+  }
+
+  static String? validatePasswordMatch(String value, String original) {
+    return value != original ? 'Passwords do not match' : null;
+  }
 }

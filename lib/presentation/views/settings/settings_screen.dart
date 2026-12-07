@@ -6,6 +6,7 @@ import 'package:conquest/presentation/viewmodels/theme_viewmodel.dart';
 import 'package:conquest/presentation/viewmodels/user_viewmodel.dart';
 import 'package:conquest/presentation/views/profile/edit_profile_screen.dart';
 import 'package:conquest/presentation/views/settings/screens/about_screen.dart';
+import 'package:conquest/presentation/views/settings/screens/change_password_screen.dart';
 import 'package:conquest/presentation/views/shared_widgets/glass_container.dart';
 import 'package:conquest/presentation/views/shared_widgets/page_header.dart';
 import 'package:conquest/presentation/views/shared_widgets/profile_avatar.dart';
@@ -256,7 +257,12 @@ class SettingsScreen extends ConsumerWidget {
                   icon: Icons.lock_outline,
                   title: 'Change Password',
                   subtitle: 'Keep your account secure',
-                  onTap: () => _soon(context),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const ChangePasswordScreen(),
+                    ),
+                  ),
                 ),
                 FutureBuilder<String?>(
                   future: TimezoneService.current(),
@@ -271,7 +277,7 @@ class SettingsScreen extends ConsumerWidget {
               ]),
               label('More'),
               group([
-                                row(
+                row(
                   icon: Icons.info_outline,
                   title: 'About',
                   subtitle: appInfo == null
