@@ -9,7 +9,7 @@ import 'package:conquest/presentation/views/profile/cards/total_overview/total_o
 import 'package:conquest/presentation/views/profile/edit_profile_screen.dart';
 import 'package:conquest/presentation/views/profile/cards/steps_overview/steps_overview_card.dart';
 import 'package:conquest/presentation/views/profile/profile_skeleton.dart';
-import 'package:conquest/presentation/views/settings/screens/settings.dart';
+import 'package:conquest/presentation/views/settings/settings_screen.dart';
 import 'package:conquest/presentation/views/shared_widgets/profile_card.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';

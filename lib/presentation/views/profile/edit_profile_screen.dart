@@ -4,6 +4,7 @@ import 'package:conquest/core/validators/input_validators.dart';
 import 'package:conquest/presentation/viewmodels/user_viewmodel.dart';
 import 'package:conquest/presentation/views/shared_widgets/app_text_field.dart';
 import 'package:conquest/presentation/views/shared_widgets/glass_container.dart';
+import 'package:conquest/presentation/views/shared_widgets/page_header.dart';
 import 'package:conquest/presentation/views/shared_widgets/profile_avatar.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -157,29 +158,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             child: Column(
               children: [
                 const SizedBox(height: 20),
-                Row(
-                  children: [
-                    IconButton(
-                      onPressed: () => Navigator.pop(context),
-                      icon: SvgPicture.asset(
-                        'assets/icons/nav_left.svg',
-                        colorFilter: ColorFilter.mode(
-                          Theme.of(context).iconTheme.color!,
-                          BlendMode.srcIn,
-                        ),
-                      ),
-                    ),
-                    const Expanded(
-                      child: Center(
-                        child: Text(
-                          'Edit profile',
-                          style: TextStyle(fontFamily: 'Vertigo', fontSize: 20),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 48),
-                  ],
-                ),
+                AppPageHeader(title: 'Edit profile'),
                 const SizedBox(height: 15),
                 Expanded(
                   child: SingleChildScrollView(

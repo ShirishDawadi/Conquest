@@ -1,20 +1,27 @@
 import 'package:conquest/core/services/timezone_service.dart';
 import 'package:conquest/core/theme/app_colors.dart';
+import 'package:conquest/presentation/viewmodels/app_info_viewmodel.dart';
 import 'package:conquest/presentation/viewmodels/auth_viewmodel.dart';
 import 'package:conquest/presentation/viewmodels/theme_viewmodel.dart';
 import 'package:conquest/presentation/viewmodels/user_viewmodel.dart';
 import 'package:conquest/presentation/views/profile/edit_profile_screen.dart';
+import 'package:conquest/presentation/views/settings/screens/about_screen.dart';
 import 'package:conquest/presentation/views/shared_widgets/glass_container.dart';
+import 'package:conquest/presentation/views/shared_widgets/page_header.dart';
 import 'package:conquest/presentation/views/shared_widgets/profile_avatar.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-const _appVersion = '0.1.0';
-
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
+
+  void _soon(BuildContext context) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text('Coming soon')));
+  }
 
   String _themeLabel(ThemeMode m) => switch (m) {
     ThemeMode.light => 'Light',
@@ -44,6 +51,7 @@ class SettingsScreen extends ConsumerWidget {
     final user = ref.watch(userProvider).value;
     final themeMode = ref.watch(themeModeProvider);
     final isSystem = themeMode == ThemeMode.system;
+    final appInfo = ref.watch(packageInfoProvider).value;
 
     Widget label(String text) => Padding(
       padding: const EdgeInsets.fromLTRB(10, 10, 0, 5),
@@ -191,30 +199,7 @@ class SettingsScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  IconButton(
-                    icon: SvgPicture.asset(
-                      'assets/icons/nav_left.svg',
-                      width: 30,
-                      height: 30,
-                      colorFilter: ColorFilter.mode(
-                        Theme.of(context).colorScheme.onSurface,
-                        BlendMode.srcIn,
-                      ),
-                    ),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                  const Expanded(
-                    child: Text(
-                      'settings',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontFamily: 'Vertigo', fontSize: 24),
-                    ),
-                  ),
-                  const SizedBox(width: 32),
-                ],
-              ),
+              AppPageHeader(title: 'Settings'),
               const SizedBox(height: 16),
               if (user != null)
                 InkWell(
@@ -271,6 +256,7 @@ class SettingsScreen extends ConsumerWidget {
                   icon: Icons.lock_outline,
                   title: 'Change Password',
                   subtitle: 'Keep your account secure',
+                  onTap: () => _soon(context),
                 ),
                 FutureBuilder<String?>(
                   future: TimezoneService.current(),
@@ -279,26 +265,29 @@ class SettingsScreen extends ConsumerWidget {
                     title: 'TimeZone',
                     subtitle:
                         '${_offsetLabel()}${snap.data != null ? ' (${snap.data})' : ''}',
+                    onTap: () => _soon(context),
                   ),
-                ),
-                row(
-                  icon: Icons.verified_user_outlined,
-                  title: 'Data & Privacy',
-                  subtitle: 'Control your data and privacy',
                 ),
               ]),
               label('More'),
               group([
-                row(
+                                row(
                   icon: Icons.info_outline,
                   title: 'About',
-                  subtitle: 'App version v$_appVersion',
+                  subtitle: appInfo == null
+                      ? 'App version'
+                      : 'App version v${appInfo.version}',
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const AboutScreen()),
+                  ),
                 ),
                 row(
                   icon: Icons.delete_outline,
                   title: 'Delete Account',
                   subtitle: 'Permanently delete your account',
                   color: AppColors.master_mid.withValues(alpha: 0.85),
+                  onTap: () => _soon(context),
                 ),
               ]),
               const SizedBox(height: 20),
