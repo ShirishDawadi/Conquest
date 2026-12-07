@@ -1,19 +1,22 @@
 import 'package:conquest/core/theme/app_colors.dart';
 import 'package:conquest/core/validators/input_validators.dart';
+import 'package:conquest/presentation/viewmodels/user_viewmodel.dart';
 import 'package:conquest/presentation/views/shared_widgets/app_text_field.dart';
 import 'package:conquest/presentation/views/shared_widgets/glass_container.dart';
 import 'package:conquest/presentation/views/shared_widgets/page_header.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class ChangePasswordScreen extends StatefulWidget {
+class ChangePasswordScreen extends ConsumerStatefulWidget {
   const ChangePasswordScreen({super.key});
 
   @override
-  State<ChangePasswordScreen> createState() => _ChangePasswordScreenState();
+  ConsumerState<ChangePasswordScreen> createState() =>
+      _ChangePasswordScreenState();
 }
 
-class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
+class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
   final _currentController = TextEditingController();
   final _newController = TextEditingController();
   final _confirmController = TextEditingController();
@@ -49,9 +52,32 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       _newController.text.isNotEmpty &&
       _confirmController.text.isNotEmpty;
 
-  Future<void> _submit() async {
-    FocusScope.of(context).unfocus();
+  void _showMessage(String message, {Color? color}) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          duration: const Duration(milliseconds: 1200),
+          backgroundColor: color ?? AppColors.master_mid,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          content: Center(
+            child: Text(
+              message,
+              style: const TextStyle(
+                fontFamily: 'Gpkn',
+                color: Colors.white,
+                fontSize: 10,
+              ),
+            ),
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+  }
 
+  Future<void> _submit() async {
     setState(() {
       _currentError = InputValidators.validateCurrentPassword(
         _currentController.text,
@@ -70,16 +96,33 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       return;
     }
 
+    FocusScope.of(context).unfocus();
     setState(() => _isSubmitting = true);
-    await Future.delayed(const Duration(milliseconds: 600));
+
+    final error = await ref
+        .read(userProvider.notifier)
+        .changePassword(
+          current: _currentController.text,
+          next: _newController.text,
+        );
+
     if (!mounted) return;
     setState(() => _isSubmitting = false);
 
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(content: Text('Not connected to the server yet')),
-      );
+    if (error == null) {
+      _showMessage('Password updated', color: AppColors.greenish_3);
+      Navigator.pop(context);
+    } else if (error.isFieldError) {
+      setState(() {
+        if (error.message.contains('Current')) {
+          _currentError = error.message;
+        } else {
+          _newError = error.message;
+        }
+      });
+    } else {
+      _showMessage(error.message);
+    }
   }
 
   Widget _toggle(bool obscure, VoidCallback onTap) => IconButton(
@@ -104,7 +147,10 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 const AppPageHeader(title: 'Change Password', font: 16),
                 const SizedBox(height: 16),
                 GlassContainer(
-                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 20),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 20,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

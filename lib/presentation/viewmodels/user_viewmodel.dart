@@ -108,6 +108,53 @@ class UserViewModel extends AsyncNotifier<UserModel> {
     }
   }
 
+  Future<ProfileError?> changePassword({
+    required String current,
+    required String next,
+  }) async {
+    try {
+      await _source.changePassword(current: current, next: next);
+      return null;
+    } catch (e) {
+      if (await _isOffline(e)) {
+        return const ProfileError('No internet connection');
+      }
+
+      if (e is DioException && e.response?.statusCode == 429) {
+        return const ProfileError('Too many attempts. Try again later');
+      }
+
+      final msg = e.toString().toLowerCase();
+
+      if (msg.contains('current password')) {
+        return const ProfileError(
+          'Current password is incorrect',
+          isFieldError: true,
+        );
+      }
+      if (msg.contains('different')) {
+        return const ProfileError(
+          'New password must be different',
+          isFieldError: true,
+        );
+      }
+      if (msg.contains('spaces')) {
+        return const ProfileError(
+          'Password cannot contain spaces',
+          isFieldError: true,
+        );
+      }
+      if (msg.contains('characters')) {
+        return const ProfileError(
+          'Password must be 8 to 16 characters',
+          isFieldError: true,
+        );
+      }
+
+      return const ProfileError('Something went wrong');
+    }
+  }
+
   Future<String?> updateAvatar(File imageFile) async {
     ref.notifyListeners();
     try {

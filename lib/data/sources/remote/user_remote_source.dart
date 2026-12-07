@@ -89,4 +89,28 @@ class UserRemoteSource {
       rethrow;
     }
   }
+
+  Future<void> changePassword({
+    required String current,
+    required String next,
+  }) async {
+    try {
+      await _dio.patch(
+        '/users/me/password',
+        data: {'current_password': current, 'new_password': next},
+      );
+    } on DioException catch (e) {
+      final data = e.response?.data;
+      final detail = data is Map ? data['detail'] : null;
+
+      if (detail is List && detail.isNotEmpty) {
+        throw detail.first['msg'] as String;
+      }
+
+      if (detail is String) throw detail;
+
+      log('Error changing password: ${e.type}', name: 'UserRemoteSource');
+      rethrow;
+    }
+  }
 }
