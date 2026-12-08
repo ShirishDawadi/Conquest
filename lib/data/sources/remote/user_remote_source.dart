@@ -4,6 +4,13 @@ import 'package:conquest/core/network/api_client.dart';
 import 'package:conquest/data/models/user_model.dart';
 import 'package:dio/dio.dart';
 
+class TimezoneStatus {
+  final String timezone;
+  final int retryAfterSeconds;
+  final bool changed;
+  const TimezoneStatus(this.timezone, this.retryAfterSeconds, this.changed);
+}
+
 class UserRemoteSource {
   final _dio = ApiClient.instance;
 
@@ -110,6 +117,43 @@ class UserRemoteSource {
       if (detail is String) throw detail;
 
       log('Error changing password: ${e.type}', name: 'UserRemoteSource');
+      rethrow;
+    }
+  }
+
+  Future<TimezoneStatus> getTimezone() async {
+    try {
+      final response = await _dio.get('/users/me/timezone');
+      final d = response.data as Map<String, dynamic>;
+      return TimezoneStatus(
+        d['timezone'] as String,
+        d['retry_after_seconds'] as int? ?? 0,
+        false,
+      );
+    } catch (e) {
+      log('Error fetching timezone: $e', name: 'UserRemoteSource');
+      rethrow;
+    }
+  }
+
+  Future<TimezoneStatus> setTimezone(String name) async {
+    try {
+      final response = await _dio.put(
+        '/users/me/timezone',
+        data: {'timezone': name},
+      );
+      final d = response.data as Map<String, dynamic>;
+      return TimezoneStatus(
+        d['timezone'] as String,
+        d['retry_after_seconds'] as int? ?? 0,
+        d['changed'] as bool? ?? false,
+      );
+    } on DioException catch (e) {
+      final detail = e.response?.data is Map
+          ? e.response?.data['detail']
+          : null;
+      if (detail is String) throw detail;
+      log('Error setting timezone: $e', name: 'UserRemoteSource');
       rethrow;
     }
   }

@@ -60,6 +60,22 @@ class UserViewModel extends AsyncNotifier<UserModel> {
     return !await ConnectivityUtils.isOnline();
   }
 
+  Future<ProfileError?> setTimezone(String name) async {
+    try {
+      final result = await _source.setTimezone(name);
+      if (!result.changed && result.timezone != name) {
+        final hours = (result.retryAfterSeconds / 3600).ceil();
+        return ProfileError('You can change this again in ${hours}h');
+      }
+      return null;
+    } catch (e) {
+      if (await _isOffline(e)) {
+        return const ProfileError('No internet connection');
+      }
+      return const ProfileError('Something went wrong');
+    }
+  }
+
   Future<ProfileError?> updateProfile({
     String? username,
     String? fullName,
@@ -225,3 +241,7 @@ final progressEventProvider =
     NotifierProvider<ProgressEventNotifier, ProgressEvent?>(
       ProgressEventNotifier.new,
     );
+
+final serverTimezoneProvider = FutureProvider.autoDispose<TimezoneStatus>(
+  (ref) => UserRemoteSource().getTimezone(),
+);

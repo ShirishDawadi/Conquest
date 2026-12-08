@@ -1,4 +1,3 @@
-import 'package:conquest/core/services/timezone_service.dart';
 import 'package:conquest/core/theme/app_colors.dart';
 import 'package:conquest/presentation/viewmodels/app_info_viewmodel.dart';
 import 'package:conquest/presentation/viewmodels/auth_viewmodel.dart';
@@ -7,6 +6,7 @@ import 'package:conquest/presentation/viewmodels/user_viewmodel.dart';
 import 'package:conquest/presentation/views/profile/edit_profile_screen.dart';
 import 'package:conquest/presentation/views/settings/screens/about_screen.dart';
 import 'package:conquest/presentation/views/settings/screens/change_password_screen.dart';
+import 'package:conquest/presentation/views/settings/screens/timezone_screen.dart';
 import 'package:conquest/presentation/views/shared_widgets/glass_container.dart';
 import 'package:conquest/presentation/views/shared_widgets/page_header.dart';
 import 'package:conquest/presentation/views/shared_widgets/profile_avatar.dart';
@@ -53,6 +53,7 @@ class SettingsScreen extends ConsumerWidget {
     final themeMode = ref.watch(themeModeProvider);
     final isSystem = themeMode == ThemeMode.system;
     final appInfo = ref.watch(packageInfoProvider).value;
+    final tzStatus = ref.watch(serverTimezoneProvider).value;
 
     Widget label(String text) => Padding(
       padding: const EdgeInsets.fromLTRB(10, 10, 0, 5),
@@ -264,15 +265,17 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-                FutureBuilder<String?>(
-                  future: TimezoneService.current(),
-                  builder: (_, snap) => row(
-                    icon: Icons.access_time,
-                    title: 'TimeZone',
-                    subtitle:
-                        '${_offsetLabel()}${snap.data != null ? ' (${snap.data})' : ''}',
-                    onTap: () => _soon(context),
-                  ),
+                row(
+                  icon: Icons.access_time,
+                  title: 'TimeZone',
+                  subtitle: tzStatus?.timezone ?? _offsetLabel(),
+                  onTap: () async {
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const TimezoneScreen()),
+                    );
+                    ref.invalidate(serverTimezoneProvider);
+                  },
                 ),
               ]),
               label('More'),

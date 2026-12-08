@@ -52,6 +52,7 @@ class AuthViewModel extends AsyncNotifier<bool> {
     for (final k in prefs.getKeys().where((k) => k.startsWith('quest_meta_'))) {
       await prefs.remove(k);
     }
+    await prefs.remove('tz_manual');
 
     ActivitySyncService().stop();
 
