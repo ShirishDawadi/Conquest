@@ -157,4 +157,16 @@ class UserRemoteSource {
       rethrow;
     }
   }
+
+  Future<void> deleteAccount(String password) async {
+    try {
+      await _dio.post('/users/me/delete', data: {'password': password});
+    } on DioException catch (e) {
+      final data = e.response?.data;
+      final detail = data is Map ? data['detail'] : null;
+      if (detail is String) throw detail;
+      log('Error deleting account: ${e.type}', name: 'UserRemoteSource');
+      rethrow;
+    }
+  }
 }

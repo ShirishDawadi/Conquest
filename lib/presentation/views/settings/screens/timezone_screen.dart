@@ -114,13 +114,9 @@ class _TimezoneScreenState extends ConsumerState<TimezoneScreen> {
             ),
           ),
           CupertinoDialogAction(
+            isDestructiveAction: true,
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(
-              'Continue',
-              style: TextStyle(
-                color: AppColors.master_mid,
-              ),
-            ),
+            child: const Text('Continue'),
           ),
         ],
       ),

@@ -209,6 +209,24 @@ class UserViewModel extends AsyncNotifier<UserModel> {
     }
   }
 
+  Future<ProfileError?> deleteAccount(String password) async {
+    try {
+      await _source.deleteAccount(password);
+      return null;
+    } catch (e) {
+      if (await _isOffline(e)) {
+        return const ProfileError('No internet connection');
+      }
+      if (e is DioException && e.response?.statusCode == 429) {
+        return const ProfileError('Too many attempts. Try again later');
+      }
+      if (e.toString().toLowerCase().contains('password')) {
+        return const ProfileError('Incorrect password', isFieldError: true);
+      }
+      return const ProfileError('Something went wrong');
+    }
+  }
+
   Future<void> reload() async {
     final fresh = await _source.getMe();
     await _local.saveUser(fresh);

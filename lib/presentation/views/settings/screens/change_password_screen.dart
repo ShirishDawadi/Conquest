@@ -170,7 +170,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                         child: Text(
                           "Choose a strong password you don't use elsewhere.",
                           textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 12, color: muted),
+                          style: TextStyle(fontSize: 12, color: muted , fontFamily: 'gpkn'),
                         ),
                       ),
                       const SizedBox(height: 28),
