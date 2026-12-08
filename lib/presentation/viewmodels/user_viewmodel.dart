@@ -209,6 +209,28 @@ class UserViewModel extends AsyncNotifier<UserModel> {
     }
   }
 
+  Future<ProfileError?> reportUser(
+    int id,
+    String reason,
+    String? details,
+  ) async {
+    try {
+      await _source.reportUser(id, reason, details);
+      return null;
+    } catch (e) {
+      if (await _isOffline(e)) {
+        return const ProfileError('No internet connection');
+      }
+      if (e is DioException && e.response?.statusCode == 429) {
+        return const ProfileError('Too many reports. Try again later');
+      }
+      if (e.toString().toLowerCase().contains('already')) {
+        return const ProfileError('You already reported this user');
+      }
+      return const ProfileError('Something went wrong');
+    }
+  }
+
   Future<ProfileError?> deleteAccount(String password) async {
     try {
       await _source.deleteAccount(password);

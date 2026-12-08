@@ -158,6 +158,24 @@ class UserRemoteSource {
     }
   }
 
+  Future<void> reportUser(int id, String reason, String? details) async {
+    try {
+      await _dio.post(
+        '/users/$id/report',
+        data: {'reason': reason, if (details != null) 'details': details},
+      );
+    } on DioException catch (e) {
+      final data = e.response?.data;
+      final detail = data is Map ? data['detail'] : null;
+      if (detail is List && detail.isNotEmpty) {
+        throw detail.first['msg'] as String;
+      }
+      if (detail is String) throw detail;
+      log('Error reporting user: ${e.type}', name: 'UserRemoteSource');
+      rethrow;
+    }
+  }
+
   Future<void> deleteAccount(String password) async {
     try {
       await _dio.post('/users/me/delete', data: {'password': password});

@@ -18,6 +18,7 @@ class ProfileCard extends StatelessWidget {
   final int longestStreak;
   final bool isOwnProfile;
   final VoidCallback? onEdit;
+  final VoidCallback? onReport;
 
   const ProfileCard({
     super.key,
@@ -34,6 +35,7 @@ class ProfileCard extends StatelessWidget {
     required this.longestStreak,
     this.isOwnProfile = false,
     this.onEdit,
+    this.onReport,
   });
 
   @override
@@ -74,12 +76,29 @@ class ProfileCard extends StatelessWidget {
                 ),
               ),
             if (!isOwnProfile)
-              Align(
-                alignment: Alignment.centerRight,
-                child: GestureDetector(
-                  onTap: () => Navigator.pop(context),
-                  child: Icon(Icons.close, color: Colors.black, size: 20),
-                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  if (onReport != null)
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: onReport,
+                      child: const Icon(
+                        Icons.flag_outlined,
+                        color: Colors.black,
+                        size: 20,
+                      ),
+                    ),
+                  const SizedBox(width: 12),
+                  GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: const Icon(
+                      Icons.close,
+                      color: Colors.black,
+                      size: 20,
+                    ),
+                  ),
+                ],
               ),
 
             SizedBox(height: 5),
@@ -87,10 +106,7 @@ class ProfileCard extends StatelessWidget {
               children: [
                 Hero(
                   tag: 'profile-avatar',
-                  child: ProfileAvatar(
-                    photoUrl: profilePhoto,
-                    radius: 60,
-                  ),
+                  child: ProfileAvatar(photoUrl: profilePhoto, radius: 60),
                 ),
                 const SizedBox(width: 15),
                 Expanded(
