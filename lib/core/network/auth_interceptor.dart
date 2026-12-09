@@ -7,6 +7,9 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 class AuthInterceptor extends Interceptor {
   static const _storage = FlutterSecureStorage();
   static Future<String?>? _refreshFuture;
+  static bool _expiring = false;
+
+  static Future<void> Function()? onSessionExpired;
 
   static final _refreshDio = Dio(
     BaseOptions(
@@ -50,7 +53,7 @@ class AuthInterceptor extends Interceptor {
       final newToken = await _refreshFuture;
 
       if (newToken == null) {
-        await _storage.deleteAll();
+        await _expire();
         handler.next(err);
         return;
       }
@@ -60,10 +63,21 @@ class AuthInterceptor extends Interceptor {
       handler.resolve(retryResponse);
     } catch (e) {
       _refreshFuture = null;
-      if (e is DioException && e.response?.statusCode == 401) {
+      handler.next(err);
+    }
+  }
+
+  static Future<void> _expire() async {
+    if (_expiring) return;
+    _expiring = true;
+    try {
+      if (onSessionExpired != null) {
+        await onSessionExpired!();
+      } else {
         await _storage.deleteAll();
       }
-      handler.next(err);
+    } finally {
+      _expiring = false;
     }
   }
 
@@ -77,9 +91,13 @@ class AuthInterceptor extends Interceptor {
       await _storage.write(key: 'access_token', value: newToken);
       log('Token refreshed', name: 'AuthInterceptor');
       return newToken;
-    } catch (e) {
-      log('Refresh failed: $e', name: 'AuthInterceptor');
-      return null;
+    } on DioException catch (e) {
+      final code = e.response?.statusCode;
+      if (code == 401 || code == 404) {
+        log('Refresh rejected: $code', name: 'AuthInterceptor');
+        return null;
+      }
+      rethrow;
     }
   }
 }
