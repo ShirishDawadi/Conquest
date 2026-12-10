@@ -61,6 +61,7 @@ class _SessionListState extends ConsumerState<SessionList> {
                       ),
                     ),
                   ),
+                  const SizedBox(width: 4),
                   if (!widget.isMonthView)
                     Text('$len/10', style: const TextStyle(fontSize: 10)),
                   const SizedBox(width: 4),
@@ -170,12 +171,13 @@ class _SessionTile extends ConsumerWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            SizedBox(
-              width: 14,
+            Expanded(
+              flex: 1,
               child: Text('$index.', style: const TextStyle(fontSize: 10)),
             ),
             const SizedBox(width: 5),
             Expanded(
+              flex: 3,
               child: Row(
                 children: [
                   SvgPicture.asset('assets/icons/distance.svg', width: 15),

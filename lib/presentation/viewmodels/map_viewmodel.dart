@@ -69,7 +69,8 @@ class MapViewModel extends Notifier<MapState> {
       _durationTimer?.cancel();
     });
 
-    Future.microtask(() {
+    Future.delayed(const Duration(milliseconds: 800), () {
+      if (!ref.mounted) return;
       _loadLog(initialState.selectedDate);
       _syncService.cleanOldSessions();
     });

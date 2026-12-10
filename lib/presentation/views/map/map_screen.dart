@@ -515,7 +515,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               Positioned(
                 bottom: AppConstants.navBarBottomPosition(context),
                 right: 16,
-                width: 160,
+                width: 200,
                 child: SessionList(
                   isMonthView: _isMonthView,
                   onExpand: () => _openOverlay(MapOverlay.sessionListExpanded),
@@ -540,7 +540,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(
                     maxHeight: 420,
-                    maxWidth: 340,
+                    maxWidth: 380,
                   ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),

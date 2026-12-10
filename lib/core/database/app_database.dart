@@ -7,10 +7,17 @@ class AppDatabase {
   AppDatabase._internal();
 
   Database? _db;
+  Future<Database>? _opening;
 
   Future<Database> get database async {
-    _db ??= await _initDb();
-    return _db!;
+    if (_db != null) return _db!;
+    _opening ??= _initDb()
+        .then((db) {
+          _db = db;
+          return db;
+        })
+        .whenComplete(() => _opening = null);
+    return _opening!;
   }
 
   Future<Database> _initDb() async {
