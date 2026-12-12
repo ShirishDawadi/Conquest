@@ -94,8 +94,8 @@ class GpsSession {
     'started_at': startedAt.toIso8601String(),
     'ended_at': endedAt?.toIso8601String(),
     'points': points.map((p) => p.toJson()).toList(),
-    'distance': distanceKm,
-    'furthest_distance': furthestDistanceKm,
+    'distance': distanceKm * 1000,
+    'furthest_distance': furthestDistanceKm * 1000,
     'moving_seconds': movingSeconds,
     'steps': steps,
     'elevation_gain': elevationGain,
@@ -111,8 +111,9 @@ class GpsSession {
     points: (json['points'] as List)
         .map((p) => GpsPoint.fromJson(p as Map<String, dynamic>))
         .toList(),
-    distanceKm: (json['distance'] as num).toDouble(),
-    furthestDistanceKm: (json['furthest_distance'] as num?)?.toDouble() ?? 0.0,
+    distanceKm: (json['distance'] as num).toDouble() / 1000,
+    furthestDistanceKm:
+        ((json['furthest_distance'] as num?)?.toDouble() ?? 0.0) / 1000,
     movingSeconds: (json['moving_seconds'] as num?)?.toInt() ?? 0,
     steps: (json['steps'] as num?)?.toInt() ?? 0,
     elevationGain: (json['elevation_gain'] as num?)?.toDouble() ?? 0.0,

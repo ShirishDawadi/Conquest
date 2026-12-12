@@ -1,4 +1,5 @@
 import 'package:conquest/core/theme/app_colors.dart';
+import 'package:conquest/core/utils/tracking_utils.dart';
 import 'package:conquest/data/models/gps_model.dart';
 import 'package:conquest/presentation/views/shared_widgets/error_state_view.dart';
 import 'package:conquest/presentation/views/shared_widgets/route_preview.dart';
@@ -134,7 +135,7 @@ class SessionsExpanded extends StatelessWidget {
                 ),
                 Expanded(
                   child: Text(
-                    '${s.distanceKm.toStringAsFixed(2)}km',
+                    TrackingUtils.formatDistance(s.distanceKm),
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 12),
                   ),

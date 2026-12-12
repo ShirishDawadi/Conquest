@@ -1,3 +1,4 @@
+import 'package:conquest/core/utils/tracking_utils.dart';
 import 'package:conquest/presentation/views/shared_widgets/character_avatar.dart';
 import 'package:flutter/material.dart';
 
@@ -49,7 +50,7 @@ class SessionAvatarCard extends StatelessWidget {
               children: [
                 if (isSessionActive) ...[
                   Text(
-                    '${currentDistanceKm.toStringAsFixed(1)}km',
+                    TrackingUtils.formatDistance(currentDistanceKm),
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -65,7 +66,7 @@ class SessionAvatarCard extends StatelessWidget {
                       color: onSurface.withValues(alpha: 0.5),
                     ),
                   ),
-                  Text('Current Session', style: TextStyle(fontSize: 12)),
+                  const Text('Current Session', style: TextStyle(fontSize: 12)),
                 ] else ...[
                   Text(
                     'No Active\nSession',
@@ -81,10 +82,8 @@ class SessionAvatarCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            bestSessionKm != null
-                ? '-- Best: ${bestSessionKm!.toStringAsFixed(1)}km'
-                : '-- Best: 0.0km',
-            style: TextStyle(fontSize: 10),
+            '-- Best: ${TrackingUtils.formatDistance(bestSessionKm ?? 0)}',
+            style: const TextStyle(fontSize: 10),
           ),
         ],
       ),

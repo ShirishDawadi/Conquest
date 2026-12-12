@@ -20,12 +20,19 @@ class TrackingUtils {
     return (km / hours).toStringAsFixed(1);
   }
 
-    static String paceString(double distanceKm, int seconds) {
+  static String paceString(double distanceKm, int seconds) {
     if (distanceKm < 0.05 || seconds <= 0) return '--:--';
     final perKm = (seconds / distanceKm).round();
     final m = perKm ~/ 60;
     final s = perKm % 60;
     return '$m:${s.toString().padLeft(2, '0')}';
+  }
+
+  static String formatDistance(double km) {
+    final meters = km * 1000;
+    return meters < 1000
+        ? '${meters.round()} m'
+        : '${km.toStringAsFixed(2)} km';
   }
 
   static bool isToday(DateTime date) {

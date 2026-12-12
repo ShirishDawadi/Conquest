@@ -22,6 +22,9 @@ class StepService {
   bool _initialized = false;
   Completer<void>? _baselineCompleter;
 
+  int _lastPedometerRaw = -1;
+  StreamSubscription<StepCount>? _livePedometer;
+
   bool _retrying = false;
 
   StepTrackingMode get mode => _mode;
@@ -78,6 +81,19 @@ class StepService {
     }
   }
 
+  void _startLiveBridge() {
+    _livePedometer?.cancel();
+    _lastPedometerRaw = -1;
+    _livePedometer = Pedometer.stepCountStream.listen((event) {
+      if (_mode != StepTrackingMode.health) return;
+      if (_lastPedometerRaw >= 0 && event.steps > _lastPedometerRaw) {
+        _todaySteps += event.steps - _lastPedometerRaw;
+        _safeAdd(_todaySteps);
+      }
+      _lastPedometerRaw = event.steps;
+    }, onError: (_) {});
+  }
+
   Future<bool> _fetchInitialHealthSteps() async {
     try {
       final now = DateTime.now();
@@ -90,10 +106,10 @@ class StepService {
         _safeAdd(_todaySteps);
 
         _healthPollTimer?.cancel();
-        _healthPollTimer = Timer.periodic(const Duration(minutes: 5), (_) {
+        _healthPollTimer = Timer.periodic(const Duration(seconds: 30), (_) {
           if (_mode == StepTrackingMode.health) _fetchHealthSteps();
         });
-
+        _startLiveBridge();
         return true;
       }
       return false;

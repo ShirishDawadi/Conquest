@@ -155,12 +155,7 @@ class _SessionTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final dist = session.distanceKm;
-    String distStr = '${dist.toStringAsFixed(1)}km';
-    if (dist < 1) {
-      distStr = '${(dist * 1000).toStringAsFixed(0)}m';
-    }
-
+    final distStr = TrackingUtils.formatDistance(session.distanceKm);
     final durStr = TrackingUtils.formatDuration(session.duration);
 
     return GestureDetector(

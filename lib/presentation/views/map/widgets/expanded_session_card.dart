@@ -19,7 +19,7 @@ class ExpandedCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final distStr = session.distanceKm.toStringAsFixed(2);
+    final distStr = TrackingUtils.formatDistance(session.distanceKm);
     final durStr = TrackingUtils.formatDuration(session.duration);
     final pace = session.paceString;
     final startTime = _formatTime(session.startedAt);

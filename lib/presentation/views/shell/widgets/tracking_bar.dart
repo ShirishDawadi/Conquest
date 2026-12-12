@@ -42,7 +42,7 @@ class _TrackingBarState extends ConsumerState<TrackingBar> {
         ? Duration.zero
         : ref.read(mapProvider.notifier).elapsed;
 
-    final distanceStr = distanceKm.toStringAsFixed(2);
+    final distanceStr =TrackingUtils.formatDistance(distanceKm);
     final pace = TrackingUtils.paceString(
       distanceKm,
       ref.read(mapProvider.notifier).movingSeconds,
