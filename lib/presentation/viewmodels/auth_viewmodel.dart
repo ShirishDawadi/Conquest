@@ -30,10 +30,30 @@ class AuthViewModel extends AsyncNotifier<bool> {
     });
   }
 
-  Future<void> register(String username, String email, String password) async {
+  /// Emails the verification code. Returns true if it was sent.
+  Future<bool> sendRegisterCode(
+    String username,
+    String email,
+    String password,
+  ) async {
+    state = const AsyncLoading();
+    final result = await AsyncValue.guard(() async {
+      await AuthRemoteSource().register(username, email, password);
+      return false;
+    });
+    state = result;
+    return !result.hasError;
+  }
+
+  Future<void> verifyRegister(
+    String username,
+    String email,
+    String password,
+    String code,
+  ) async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
-      await AuthRemoteSource().register(username, email, password);
+      await AuthRemoteSource().verifyRegister(username, email, password, code);
       final auth = await AuthRemoteSource().login(email, password);
       await _storage.write(key: 'access_token', value: auth.accessToken);
       await _storage.write(key: 'refresh_token', value: auth.refreshToken);

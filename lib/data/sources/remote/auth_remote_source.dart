@@ -37,9 +37,34 @@ class AuthRemoteSource {
           if (timezone != null) 'timezone': timezone,
         },
       );
-      log('Register success', name: 'AuthRemoteSource');
+      log('Register code sent', name: 'AuthRemoteSource');
     } catch (e) {
       log('Register error: $e', name: 'AuthRemoteSource');
+      rethrow;
+    }
+  }
+
+  Future<void> verifyRegister(
+    String username,
+    String email,
+    String password,
+    String code,
+  ) async {
+    try {
+      final timezone = await TimezoneService.current();
+      await _dio.post(
+        '/auth/register/verify',
+        data: {
+          'full_name': username,
+          'email': email,
+          'password': password,
+          'code': code,
+          if (timezone != null) 'timezone': timezone,
+        },
+      );
+      log('Register success', name: 'AuthRemoteSource');
+    } catch (e) {
+      log('Verify error: $e', name: 'AuthRemoteSource');
       rethrow;
     }
   }
