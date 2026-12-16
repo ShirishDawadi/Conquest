@@ -1,6 +1,8 @@
 import 'package:conquest/core/theme/app_colors.dart';
 import 'package:conquest/core/validators/input_validators.dart';
 import 'package:conquest/presentation/viewmodels/auth_viewmodel.dart';
+import 'package:conquest/presentation/views/auth/forgot_password_screen.dart';
+import 'package:conquest/presentation/views/shared_widgets/app_snack_bar.dart';
 import 'package:conquest/presentation/views/shared_widgets/app_text_field.dart';
 import 'package:conquest/presentation/views/shared_widgets/glass_container.dart';
 import 'package:flutter/cupertino.dart';
@@ -67,6 +69,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
         .login(_emailController.text.trim(), _passwordController.text.trim());
   }
 
+  Future<void> _forgotPassword() async {
+    FocusScope.of(context).unfocus();
+
+    final updated = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            ForgotPasswordScreen(initialEmail: _emailController.text.trim()),
+      ),
+    );
+
+    if (updated == true && mounted) {
+      showAppSnackBar(context, 'Password updated', color: AppColors.greenish_3);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
@@ -86,9 +104,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
         },
         loading: () {},
         error: (e, _) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Invalid email or password')),
-          );
+          showAppSnackBar(context, 'Invalid email or password');
         },
       );
     });
@@ -170,7 +186,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                   },
                                 ),
                               ),
-                              const SizedBox(height: 24),
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton(
+                                  onPressed: _forgotPassword,
+                                  child: Text(
+                                    'Forgot password?',
+                                    style: TextStyle(
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSurface,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
                               SizedBox(
                                 width: double.infinity,
                                 child: ElevatedButton(

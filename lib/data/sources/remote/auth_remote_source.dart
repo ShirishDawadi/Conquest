@@ -68,4 +68,31 @@ class AuthRemoteSource {
       rethrow;
     }
   }
+
+  Future<void> forgotPassword(String email) async {
+    try {
+      await _dio.post('/auth/forgot-password', data: {'email': email});
+      log('Reset code requested', name: 'AuthRemoteSource');
+    } catch (e) {
+      log('Forgot password error: $e', name: 'AuthRemoteSource');
+      rethrow;
+    }
+  }
+
+  Future<void> resetPassword(
+    String email,
+    String code,
+    String newPassword,
+  ) async {
+    try {
+      await _dio.post(
+        '/auth/reset-password',
+        data: {'email': email, 'code': code, 'new_password': newPassword},
+      );
+      log('Password reset', name: 'AuthRemoteSource');
+    } catch (e) {
+      log('Reset password error: $e', name: 'AuthRemoteSource');
+      rethrow;
+    }
+  }
 }
