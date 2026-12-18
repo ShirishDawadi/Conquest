@@ -6,8 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-const _privacyPolicyUrl = 'https://example.com/privacy';
-const _termsUrl = 'https://example.com/terms';
+const _privacyPolicyUrl = 'https://conquest.shirishdawadi.com.np/privacy';
+const _termsUrl = 'https://conquest.shirishdawadi.com.np/terms';
 
 class AboutScreen extends ConsumerWidget {
   const AboutScreen({super.key});
