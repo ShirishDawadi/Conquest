@@ -53,7 +53,7 @@ flutter:
     - assets/images/league/
     - assets/images/character/
     - assets/models/labelmap.txt
-    - assets/models/yolov8n.tflite
+    - assets/models/yolox_tiny.tflite
 
   fonts:
     - family: Vertigo

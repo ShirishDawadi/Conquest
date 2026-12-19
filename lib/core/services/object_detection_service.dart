@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'dart:math' show exp;
 import 'package:camera/camera.dart';
 import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
@@ -17,7 +18,7 @@ class DetectionResult {
 }
 
 class ObjectDetectionService {
-  static const _modelPath = 'assets/models/yolov8n.tflite';
+  static const _modelPath = 'assets/models/yolox_tiny.tflite';
   static const _labelPath = 'assets/models/labelmap.txt';
 
   static const _confidenceThreshold = 0.35;
@@ -27,8 +28,9 @@ class ObjectDetectionService {
     'person': 0.5,
   };
 
-  static const _inputSize = 192;
-  static const _maxDetections = 756;
+  static const _inputSize = 416;
+  static const _numClasses = 80;
+  static const _strides = [8, 16, 32];
 
   Interpreter? _interpreter;
   IsolateInterpreter? _isolateInterpreter;
@@ -37,11 +39,16 @@ class ObjectDetectionService {
   bool _isInitialized = false;
   bool _isRunning = false;
   bool _disposed = false;
+  Future<void>? _inFlight;
 
   DateTime _lastRun = DateTime.now();
 
   late final List _inputTensor;
   late final List<List<List<double>>> _outputBuffer;
+  late final List<double> _gridX;
+  late final List<double> _gridY;
+  late final List<double> _anchorStride;
+  late final int _numAnchors;
 
   List<DetectionResult> latestDetections = [];
   double _padX = 0.0;
@@ -58,11 +65,6 @@ class ObjectDetectionService {
     if (_isInitialized) return;
 
     final options = InterpreterOptions()..threads = 4;
-    try {
-      options.useNnApiForAndroid = true;
-    } catch (e) {
-      log('NNAPI not available: $e', name: 'OD');
-    }
 
     _interpreter = await Interpreter.fromAsset(_modelPath, options: options);
 
@@ -80,12 +82,40 @@ class ObjectDetectionService {
       ),
     );
 
+    _buildGrids();
+
     _outputBuffer = List.generate(
       1,
-      (_) => List.generate(84, (_) => List.filled(_maxDetections, 0.0)),
+      (_) => List.generate(_numAnchors, (_) => List.filled(5 + _numClasses, 0.0)),
     );
 
     _isInitialized = true;
+  }
+
+  void _buildGrids() {
+    final gx = <double>[];
+    final gy = <double>[];
+    final st = <double>[];
+    for (final stride in _strides) {
+      final n = _inputSize ~/ stride;
+      for (int y = 0; y < n; y++) {
+        for (int x = 0; x < n; x++) {
+          gx.add(x.toDouble());
+          gy.add(y.toDouble());
+          st.add(stride.toDouble());
+        }
+      }
+    }
+    _gridX = gx;
+    _gridY = gy;
+    _anchorStride = st;
+    _numAnchors = gx.length;
+  }
+
+  Future<void> _infer() {
+    final run = _isolateInterpreter!.runForMultipleInputs([_inputTensor], {0: _outputBuffer});
+    _inFlight = run;
+    return run;
   }
 
   Future<void> _loadLabels() async {
@@ -112,7 +142,7 @@ class ObjectDetectionService {
       final ok = _preprocess(image, rotationAngle: rotationAngle);
       if (!ok) return [];
 
-      await _isolateInterpreter!.runForMultipleInputs([_inputTensor], {0: _outputBuffer});
+      await _infer();
       final detections = _postprocess(_outputBuffer[0]);
       latestDetections = detections;
       return detections;
@@ -160,8 +190,8 @@ class ObjectDetectionService {
     final scaledW = (origW * scale).round().clamp(1, _inputSize);
     final scaledH = (origH * scale).round().clamp(1, _inputSize);
 
-    final padX = ((_inputSize - scaledW) / 2).floorToDouble();
-    final padY = ((_inputSize - scaledH) / 2).floorToDouble();
+    const padX = 0.0;
+    const padY = 0.0;
 
     _padX = padX;
     _padY = padY;
@@ -176,7 +206,7 @@ class ObjectDetectionService {
     );
 
     final tensor = _inputTensor[0];
-    const padValue = 114 / 255.0;
+    const padValue = 114.0;
     for (int y = 0; y < _inputSize; y++) {
       for (int x = 0; x < _inputSize; x++) {
         tensor[y][x][0] = padValue;
@@ -196,9 +226,9 @@ class ObjectDetectionService {
         if (tx < 0 || tx >= _inputSize) continue;
 
         final p = resized.getPixel(x, y);
-        tensor[ty][tx][0] = p.r / 255.0;
-        tensor[ty][tx][1] = p.g / 255.0;
-        tensor[ty][tx][2] = p.b / 255.0;
+        tensor[ty][tx][0] = p.b.toDouble();
+        tensor[ty][tx][1] = p.g.toDouble();
+        tensor[ty][tx][2] = p.r.toDouble();
       }
     }
   }
@@ -206,38 +236,39 @@ class ObjectDetectionService {
   List<DetectionResult> _postprocess(List<List<double>> output) {
     final detections = <DetectionResult>[];
 
-    for (int i = 0; i < _maxDetections; i++) {
-      final cx = output[0][i];
-      final cy = output[1][i];
-      final w = output[2][i];
-      final h = output[3][i];
+    for (int i = 0; i < _numAnchors; i++) {
+      final row = output[i];
+      final objectness = row[4];
+      if (objectness < _confidenceThreshold) continue;
 
       double bestClassScore = 0.0;
       int bestClass = -1;
 
-      for (int c = 4; c < 84; c++) {
-        final s = output[c][i];
+      for (int c = 0; c < _numClasses; c++) {
+        final s = row[5 + c];
         if (s > bestClassScore) {
           bestClassScore = s;
-          bestClass = c - 4;
+          bestClass = c;
         }
       }
 
       if (bestClass < 0 || bestClass >= _labels.length) continue;
       final label = _labels[bestClass].toLowerCase();
-      if (bestClassScore < _thresholdFor(label)) continue;
+      final score = objectness * bestClassScore;
+      if (score < _thresholdFor(label)) continue;
 
-      final boxCx = cx * _inputSize;
-      final boxCy = cy * _inputSize;
-      final boxW = w * _inputSize;
-      final boxH = h * _inputSize;
+      final stride = _anchorStride[i];
+      final boxCx = (row[0] + _gridX[i]) * stride;
+      final boxCy = (row[1] + _gridY[i]) * stride;
+      final boxW = exp(row[2]) * stride;
+      final boxH = exp(row[3]) * stride;
 
       final x1 = ((boxCx - boxW / 2 - _padX) / _scaledW).clamp(0.0, 1.0);
       final y1 = ((boxCy - boxH / 2 - _padY) / _scaledH).clamp(0.0, 1.0);
       final x2 = ((boxCx + boxW / 2 - _padX) / _scaledW).clamp(0.0, 1.0);
       final y2 = ((boxCy + boxH / 2 - _padY) / _scaledH).clamp(0.0, 1.0);
 
-      detections.add(DetectionResult(label: label, confidence: bestClassScore, bbox: [y1, x1, y2, x2]));
+      detections.add(DetectionResult(label: label, confidence: score, bbox: [y1, x1, y2, x2]));
     }
 
     return _crossClassSuppress(_nms(detections));
@@ -301,7 +332,7 @@ class ObjectDetectionService {
   Future<int> benchmarkInferenceMs() async {
     if (!_isInitialized || _isolateInterpreter == null) return 999;
     final sw = Stopwatch()..start();
-    await _isolateInterpreter!.runForMultipleInputs([_inputTensor], {0: _outputBuffer});
+    await _infer();
     sw.stop();
     return sw.elapsedMilliseconds;
   }
@@ -310,7 +341,7 @@ class ObjectDetectionService {
     if (!_isInitialized || _isolateInterpreter == null || _disposed) return [];
     try {
       _letterboxIntoTensor(image);
-      await _isolateInterpreter!.runForMultipleInputs([_inputTensor], {0: _outputBuffer});
+      await _infer();
       return _postprocess(_outputBuffer[0]);
     } catch (e) {
       log("Static detection failed: $e", name: "OD");
@@ -320,12 +351,23 @@ class ObjectDetectionService {
 
   void dispose() {
     _disposed = true;
-    _isolateInterpreter?.close();
-    _interpreter?.close();
-    _interpreter = null;
-    _isolateInterpreter = null;
     _isInitialized = false;
     _isRunning = false;
+
+    final isolateInterpreter = _isolateInterpreter;
+    final interpreter = _interpreter;
+    final pending = _inFlight;
+    _isolateInterpreter = null;
+    _interpreter = null;
+    _inFlight = null;
+
+    () async {
+      try {
+        await pending;
+      } catch (_) {}
+      isolateInterpreter?.close();
+      interpreter?.close();
+    }();
   }
 }
 
